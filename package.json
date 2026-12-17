@@ -68,7 +68,7 @@
     "hapi-swagger": "17.3.2",
     "joi": "18.3.2",
     "mongo-locks": "3.2.0",
-    "mongodb": "7.9.1",
+    "mongodb": "7.10.0",
     "pino": "10.4.0"
   },
   "devDependencies": {
