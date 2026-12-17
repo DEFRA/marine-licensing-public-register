@@ -37,6 +37,6 @@ jobs:
       - run: npm test
 
       - name: Publish Hot Fix
-        uses: DEFRA/cdp-build-action/build-hotfix@f95d7ca6ee42255191e17bbf5dd8e08810a189a3 # main
+        uses: DEFRA/cdp-build-action/build-hotfix@e9b50c4c20597c457e20126d5097c044ccf93661 # main
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
