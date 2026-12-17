@@ -49,8 +49,8 @@
     "source-map-js": "1.2.2"
   },
   "dependencies": {
-    "@aws-sdk/client-sqs": "3.1184.0",
-    "@aws-sdk/credential-providers": "3.1184.0",
+    "@aws-sdk/client-sqs": "3.1186.0",
+    "@aws-sdk/credential-providers": "3.1186.0",
     "@defra/cdp-auditing": "0.7.0",
     "@defra/cdp-metrics": "0.6.1",
     "@defra/hapi-secure-context": "0.4.2",
