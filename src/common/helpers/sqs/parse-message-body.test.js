@@ -2,6 +2,7 @@ import {
   parseMessageBody,
   unwrapSnsNotification
 } from './parse-message-body.js'
+import { exemptionMessage } from '#/public-register.fixture.js'
 
 describe('parseMessageBody', () => {
   const buildLogger = () => ({ error: vi.fn() })
@@ -9,38 +10,26 @@ describe('parseMessageBody', () => {
 
   it('should return the parsed body when the JSON is valid', () => {
     const logger = buildLogger()
-    const payload = {
-      applicationType: 'exemption',
-      eventType: 'submitted',
-      applicationId: '64f1',
-      applicationReference: 'EXE/2026/00012'
-    }
-    const message = { Body: JSON.stringify(payload) }
+    const message = { Body: JSON.stringify(exemptionMessage) }
 
     const result = parseMessageBody(message, logger, discardMessage)
 
-    expect(result).toEqual(payload)
+    expect(result).toEqual(exemptionMessage)
     expect(logger.error).not.toHaveBeenCalled()
   })
 
   it('should unwrap an SNS notification envelope', () => {
     const logger = buildLogger()
-    const payload = {
-      applicationType: 'exemption',
-      eventType: 'submitted',
-      applicationId: '64f1',
-      applicationReference: 'EXE/2026/00012'
-    }
     const message = {
       Body: JSON.stringify({
         Type: 'Notification',
-        Message: JSON.stringify(payload)
+        Message: JSON.stringify(exemptionMessage)
       })
     }
 
     const result = parseMessageBody(message, logger, discardMessage)
 
-    expect(result).toEqual(payload)
+    expect(result).toEqual(exemptionMessage)
   })
 
   it('should log and return null when the JSON is malformed', () => {
