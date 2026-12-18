@@ -2,6 +2,7 @@ import {
   APPLICATION_SUBMISSIONS_COLLECTION,
   upsertApplicationSubmission
 } from './application-submissions.js'
+import { exemptionMessage } from '#/public-register.fixture.js'
 
 describe('#upsertApplicationSubmission', () => {
   let server
@@ -26,11 +27,13 @@ describe('#upsertApplicationSubmission', () => {
     await server.stop({ timeout: 1000 })
   })
 
+  const { applicationType, eventType, applicationId, applicationReference } =
+    exemptionMessage
   const record = {
-    applicationType: 'exemption',
-    eventType: 'submitted',
-    applicationId: '64f1abc',
-    applicationReference: 'EXE/2026/00012'
+    applicationType,
+    eventType,
+    applicationId,
+    applicationReference
   }
 
   test('Should insert a new application submission', async () => {
@@ -78,13 +81,7 @@ describe('#upsertApplicationSubmission', () => {
   })
 
   test('Should store list fields when provided', async () => {
-    await upsertApplicationSubmission(server.db, {
-      ...record,
-      projectName: 'South coast sea samples',
-      marinePlanAreas: ['South'],
-      dateSubmitted: '2026-03-18T10:00:00.000Z',
-      status: 'Active'
-    })
+    await upsertApplicationSubmission(server.db, exemptionMessage)
 
     const stored = await server.db
       .collection(APPLICATION_SUBMISSIONS_COLLECTION)
@@ -93,24 +90,11 @@ describe('#upsertApplicationSubmission', () => {
         { projection: { _id: 0 } }
       )
 
-    expect(stored).toEqual(
-      expect.objectContaining({
-        projectName: 'South coast sea samples',
-        marinePlanAreas: ['South'],
-        dateSubmitted: '2026-03-18T10:00:00.000Z',
-        status: 'Active'
-      })
-    )
+    expect(stored).toEqual(expect.objectContaining(exemptionMessage))
   })
 
   test('Should update status on a later withdrawn event without creating a duplicate', async () => {
-    await upsertApplicationSubmission(server.db, {
-      ...record,
-      projectName: 'South coast sea samples',
-      marinePlanAreas: ['South'],
-      dateSubmitted: '2026-03-18T10:00:00.000Z',
-      status: 'Active'
-    })
+    await upsertApplicationSubmission(server.db, exemptionMessage)
 
     await upsertApplicationSubmission(server.db, {
       ...record,
@@ -125,6 +109,6 @@ describe('#upsertApplicationSubmission', () => {
 
     expect(stored).toHaveLength(1)
     expect(stored[0].status).toBe('Withdrawn')
-    expect(stored[0].projectName).toBe('South coast sea samples')
+    expect(stored[0].projectName).toBe(exemptionMessage.projectName)
   })
 })

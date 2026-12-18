@@ -2,6 +2,11 @@ import { vi } from 'vitest'
 import { processPublicRegisterMessage } from './public-register-worker-processor.js'
 import { deletePublicRegisterMessage } from './public-register-sqs-client.js'
 import { upsertApplicationSubmission } from './application-submissions.js'
+import { addMarineLicence } from './marine-licences.js'
+import {
+  exemptionMessage,
+  marineLicenceMessage
+} from '#/public-register.fixture.js'
 
 vi.mock('./public-register-sqs-client.js', () => ({
   deletePublicRegisterMessage: vi.fn()
@@ -11,18 +16,12 @@ vi.mock('./application-submissions.js', () => ({
   upsertApplicationSubmission: vi.fn()
 }))
 
-const sqsQueueName = 'marine_licensing_public_register'
+vi.mock('./marine-licences.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  addMarineLicence: vi.fn()
+}))
 
-const payload = {
-  applicationType: 'exemption',
-  eventType: 'submitted',
-  applicationId: '64f1abc',
-  applicationReference: 'EXE/2026/00012',
-  projectName: 'South coast sea samples',
-  marinePlanAreas: ['South'],
-  dateSubmitted: '2026-03-18T10:00:00.000Z',
-  status: 'Active'
-}
+const sqsQueueName = 'marine_licensing_public_register'
 
 const buildMessage = (body) => ({
   MessageId: 'msg-1',
@@ -38,7 +37,7 @@ describe('processPublicRegisterMessage', () => {
 
   it('upserts a well-formed message and deletes it from the queue', async () => {
     const server = buildServer()
-    const message = buildMessage(payload)
+    const message = buildMessage(exemptionMessage)
 
     await processPublicRegisterMessage(server, message)
 
@@ -46,12 +45,34 @@ describe('processPublicRegisterMessage', () => {
       {
         event: {
           action: 'public-register-message-received',
-          reference: payload.applicationId
+          reference: exemptionMessage.applicationId
         }
       },
       'Received public register message for EXE/2026/00012'
     )
-    expect(upsertApplicationSubmission).toHaveBeenCalledWith(server.db, payload)
+    expect(upsertApplicationSubmission).toHaveBeenCalledWith(
+      server.db,
+      exemptionMessage
+    )
+    expect(addMarineLicence).not.toHaveBeenCalled()
+    expect(deletePublicRegisterMessage).toHaveBeenCalledWith(
+      sqsQueueName,
+      'receipt-1'
+    )
+  })
+
+  it('adds a marine licence message into the marine licence register', async () => {
+    const server = buildServer()
+    await processPublicRegisterMessage(
+      server,
+      buildMessage(marineLicenceMessage)
+    )
+
+    expect(addMarineLicence).toHaveBeenCalledWith(
+      server.db,
+      marineLicenceMessage
+    )
+    expect(upsertApplicationSubmission).not.toHaveBeenCalled()
     expect(deletePublicRegisterMessage).toHaveBeenCalledWith(
       sqsQueueName,
       'receipt-1'
@@ -62,12 +83,15 @@ describe('processPublicRegisterMessage', () => {
     const server = buildServer()
     const message = buildMessage({
       Type: 'Notification',
-      Message: JSON.stringify(payload)
+      Message: JSON.stringify(exemptionMessage)
     })
 
     await processPublicRegisterMessage(server, message)
 
-    expect(upsertApplicationSubmission).toHaveBeenCalledWith(server.db, payload)
+    expect(upsertApplicationSubmission).toHaveBeenCalledWith(
+      server.db,
+      exemptionMessage
+    )
     expect(deletePublicRegisterMessage).toHaveBeenCalledWith(
       sqsQueueName,
       'receipt-1'
@@ -90,9 +114,9 @@ describe('processPublicRegisterMessage', () => {
   it('does not delete the message when a required field is missing so SQS can dead-letter it', async () => {
     const server = buildServer()
     const withoutId = {
-      applicationType: payload.applicationType,
-      eventType: payload.eventType,
-      applicationReference: payload.applicationReference
+      applicationType: exemptionMessage.applicationType,
+      eventType: exemptionMessage.eventType,
+      applicationReference: exemptionMessage.applicationReference
     }
 
     await expect(
@@ -108,10 +132,10 @@ describe('processPublicRegisterMessage', () => {
   it('upserts required fields only when optional fields are absent', async () => {
     const server = buildServer()
     const requiredOnly = {
-      applicationType: payload.applicationType,
-      eventType: payload.eventType,
-      applicationId: payload.applicationId,
-      applicationReference: payload.applicationReference
+      applicationType: exemptionMessage.applicationType,
+      eventType: exemptionMessage.eventType,
+      applicationId: exemptionMessage.applicationId,
+      applicationReference: exemptionMessage.applicationReference
     }
 
     await processPublicRegisterMessage(server, buildMessage(requiredOnly))
@@ -129,10 +153,10 @@ describe('processPublicRegisterMessage', () => {
   it('omits blank optional fields and empty marine plan area values', async () => {
     const server = buildServer()
     const withBlanks = {
-      applicationType: payload.applicationType,
-      eventType: payload.eventType,
-      applicationId: payload.applicationId,
-      applicationReference: payload.applicationReference,
+      applicationType: exemptionMessage.applicationType,
+      eventType: exemptionMessage.eventType,
+      applicationId: exemptionMessage.applicationId,
+      applicationReference: exemptionMessage.applicationReference,
       projectName: '   ',
       marinePlanAreas: ['South', '', '  ', 'North'],
       dateSubmitted: '',
@@ -142,10 +166,10 @@ describe('processPublicRegisterMessage', () => {
     await processPublicRegisterMessage(server, buildMessage(withBlanks))
 
     expect(upsertApplicationSubmission).toHaveBeenCalledWith(server.db, {
-      applicationType: payload.applicationType,
-      eventType: payload.eventType,
-      applicationId: payload.applicationId,
-      applicationReference: payload.applicationReference,
+      applicationType: exemptionMessage.applicationType,
+      eventType: exemptionMessage.eventType,
+      applicationId: exemptionMessage.applicationId,
+      applicationReference: exemptionMessage.applicationReference,
       marinePlanAreas: ['South', 'North']
     })
   })
@@ -157,7 +181,7 @@ describe('processPublicRegisterMessage', () => {
     )
 
     await expect(
-      processPublicRegisterMessage(server, buildMessage(payload))
+      processPublicRegisterMessage(server, buildMessage(exemptionMessage))
     ).rejects.toThrow('mongo unavailable')
 
     expect(deletePublicRegisterMessage).not.toHaveBeenCalled()
