@@ -2,6 +2,7 @@ import {
   MARINE_LICENCES_COLLECTION,
   buildMarineLicenceRecord,
   findAllMarineLicences,
+  isOpenForComments,
   addMarineLicence
 } from './marine-licences.js'
 import { marineLicenceMessage } from '#/public-register.fixture.js'
@@ -14,6 +15,15 @@ describe('#buildMarineLicenceRecord', () => {
         unexpected: 'dropped'
       })
     ).toEqual(marineLicenceMessage)
+  })
+})
+
+describe('#isOpenForComments', () => {
+  test('uses the London calendar day across midnight in summer time', () => {
+    const now = new Date('2026-06-17T23:30:00.000Z')
+
+    expect(isOpenForComments('2026-06-17T12:00:00.000Z', now)).toBe(false)
+    expect(isOpenForComments('2026-06-17T23:00:00.000Z', now)).toBe(true)
   })
 })
 

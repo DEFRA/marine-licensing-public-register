@@ -86,7 +86,23 @@ describe('GET /marine-licences', () => {
     await server.db.collection('application-submissions').deleteMany({})
   })
 
-  test('rejects an unknown sort', async () => {
-    expect((await get('?sort=nope')).statusCode).toBe(400)
+  test('falls back to closing date for an unknown sort', async () => {
+    await addMarineLicence(server.db, {
+      ...marineLicenceMessage,
+      recordId: 'later',
+      recordReference: 'MLA/2026/10001',
+      closingDate: '2026-12-30T00:00:00.000Z'
+    })
+    await addMarineLicence(server.db, {
+      ...marineLicenceMessage,
+      recordId: 'sooner',
+      recordReference: 'MLA/2026/10002',
+      closingDate: '2026-12-18T00:00:00.000Z'
+    })
+
+    const response = await get('?sort=nope')
+
+    expect(response.statusCode).toBe(200)
+    expect(ids(response)).toEqual(['sooner', 'later'])
   })
 })
