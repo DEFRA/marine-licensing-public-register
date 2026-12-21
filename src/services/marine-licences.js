@@ -79,3 +79,20 @@ export const findAllMarineLicences = async (db, sort = DEFAULT_SORT) => {
     ])
     .toArray()
 }
+
+const londonDay = (date) =>
+  date.toLocaleDateString('en-CA', { timeZone: 'Europe/London' })
+
+// Open up to and including the closing day, London time
+export const isOpenForComments = (closingDate, now = new Date()) => {
+  const closing = new Date(closingDate ?? NaN)
+
+  return (
+    !Number.isNaN(closing.getTime()) && londonDay(closing) >= londonDay(now)
+  )
+}
+
+export const findMarineLicence = (db, recordReference) =>
+  db
+    .collection(MARINE_LICENCES_COLLECTION)
+    .findOne({ recordReference }, { projection: listProjection })
