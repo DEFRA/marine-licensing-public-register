@@ -38,26 +38,26 @@ describe('marine licences collection', () => {
     await server.stop({ timeout: 1000 })
   })
 
-  const insert = (applicationReference, fields = {}) =>
+  const insert = (recordReference, fields = {}) =>
     addMarineLicence(server.db, {
-      applicationType: 'marine-licence',
+      recordType: 'marine-licence',
       eventType: 'submitted',
-      applicationId: applicationReference,
-      applicationReference,
+      recordId: recordReference,
+      recordReference,
       ...fields
     })
 
   const references = (marineLicences) =>
-    marineLicences.map(({ applicationReference }) => applicationReference)
+    marineLicences.map(({ recordReference }) => recordReference)
 
-  test('overwrites an existing licence with the same applicationReference', async () => {
+  test('overwrites an existing licence with the same recordReference', async () => {
     await insert('MLA/2026/10002', {
       projectName: 'Marine Draft',
       closingDate: '2026-12-29T00:00:00.000Z'
     })
 
     await insert('MLA/2026/10002', {
-      applicationId: 'another-id',
+      recordId: 'another-id',
       projectName: 'Marine Draft renamed'
     })
 
@@ -67,7 +67,7 @@ describe('marine licences collection', () => {
       .toArray()
 
     expect(stored).toHaveLength(1)
-    expect(stored[0].applicationId).toBe('another-id')
+    expect(stored[0].recordId).toBe('another-id')
     expect(stored[0].projectName).toBe('Marine Draft renamed')
     expect(stored[0]).not.toHaveProperty('closingDate')
     expect(stored[0].updatedAt).toBeInstanceOf(Date)
@@ -76,7 +76,7 @@ describe('marine licences collection', () => {
   test('returns the list fields only', async () => {
     await addMarineLicence(server.db, marineLicenceMessage)
 
-    const { eventType, ...listFields } = marineLicenceMessage
+    const { eventType, sourceUpdatedAt, ...listFields } = marineLicenceMessage
 
     expect(await findAllMarineLicences(server.db)).toEqual([listFields])
   })

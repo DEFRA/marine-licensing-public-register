@@ -4,18 +4,26 @@ import { isNonEmptyString } from '#/common/helpers/is-non-empty-string.js'
 import { deletePublicRegisterMessage } from '#/services/public-register-sqs-client.js'
 import { upsertApplicationSubmission } from '#/services/application-submissions.js'
 import {
-  MARINE_LICENCE_APPLICATION_TYPE,
+  MARINE_LICENCE_RECORD_TYPE,
   buildMarineLicenceRecord,
   addMarineLicence
 } from '#/services/marine-licences.js'
 
 const discardMalformedMessage = 'Discarding malformed public register message'
 
-const requiredFields = [
+const exemptionRequiredFields = [
   'applicationType',
   'eventType',
   'applicationId',
   'applicationReference'
+]
+
+const marineLicenceRequiredFields = [
+  'recordType',
+  'eventType',
+  'recordId',
+  'recordReference',
+  'sourceUpdatedAt'
 ]
 
 const buildRecordFromMessage = (body) => {
@@ -58,6 +66,11 @@ export const processPublicRegisterMessage = async (server, message) => {
     return
   }
 
+  const isMarineLicence = body.recordType === MARINE_LICENCE_RECORD_TYPE
+  const requiredFields = isMarineLicence
+    ? marineLicenceRequiredFields
+    : exemptionRequiredFields
+
   const missingField = requiredFields.find(
     (field) => !isNonEmptyString(body[field])
   )
@@ -68,9 +81,6 @@ export const processPublicRegisterMessage = async (server, message) => {
     )
   }
 
-  const isMarineLicence =
-    body.applicationType === MARINE_LICENCE_APPLICATION_TYPE
-
   const record = isMarineLicence
     ? buildMarineLicenceRecord(body)
     : buildRecordFromMessage(body)
@@ -79,10 +89,10 @@ export const processPublicRegisterMessage = async (server, message) => {
     {
       event: {
         action: 'public-register-message-received',
-        reference: record.applicationId
+        reference: isMarineLicence ? record.recordId : record.applicationId
       }
     },
-    `Received public register message for ${record.applicationReference}`
+    `Received public register message for ${isMarineLicence ? record.recordReference : record.applicationReference}`
   )
 
   if (isMarineLicence) {

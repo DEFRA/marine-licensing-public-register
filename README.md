@@ -116,13 +116,13 @@ git config --global core.autocrlf false
 
 ## API endpoints
 
-| Endpoint                        | Description                                                                                                                                                         |
-| :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET: /health`                  | Health                                                                                                                                                              |
-| `GET: /application-submissions` | List published application submissions                                                                                                                              |
-| `GET: /marine-licences`         | List published marine licence applications. `?sort=closingDate` (default, soonest first) or `?sort=recentlyPublished` (newest first), then by application reference |
-| `GET: /documentation`           | Redoc API documentation                                                                                                                                             |
-| `GET: /swagger.json`            | OpenAPI specification                                                                                                                                               |
+| Endpoint                        | Description                                                                                                                                                    |
+| :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET: /health`                  | Health                                                                                                                                                         |
+| `GET: /application-submissions` | List published application submissions                                                                                                                         |
+| `GET: /marine-licences`         | List published marine licence applications. `?sort=closingDate` (default, soonest first) or `?sort=recentlyPublished` (newest first), then by record reference |
+| `GET: /documentation`           | Redoc API documentation                                                                                                                                        |
+| `GET: /swagger.json`            | OpenAPI specification                                                                                                                                          |
 
 ## Development helpers
 

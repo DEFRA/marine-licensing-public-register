@@ -10,10 +10,10 @@ export const exemptionMessage = {
 }
 
 export const marineLicenceMessage = {
-  applicationType: 'marine-licence',
+  recordType: 'marine-licence',
   eventType: 'submitted',
-  applicationId: '6af488a0',
-  applicationReference: 'MLA/2026/10002',
+  recordId: '6af488a0',
+  recordReference: 'MLA/2026/10002',
   projectName: 'Marine Draft',
   marinePlanAreas: ['South Inshore'],
   activities: [
@@ -21,5 +21,6 @@ export const marineLicenceMessage = {
     'Alteration or improvement, including extending, of existing marine works'
   ],
   closingDate: '2026-12-29T00:00:00.000Z',
-  publishedDate: '2026-12-08T09:00:00.000Z'
+  publishedDate: '2026-12-08T09:00:00.000Z',
+  sourceUpdatedAt: '2026-12-08T09:05:00.000Z'
 }

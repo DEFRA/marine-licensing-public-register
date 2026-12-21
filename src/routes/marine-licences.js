@@ -7,9 +7,9 @@ import {
 } from '#/services/marine-licences.js'
 
 const marineLicenceSchema = Joi.object({
-  applicationId: Joi.string().required(),
-  applicationType: Joi.string().required(),
-  applicationReference: Joi.string().required(),
+  recordId: Joi.string().required(),
+  recordType: Joi.string().required(),
+  recordReference: Joi.string().required(),
   projectName: Joi.string().allow(null).optional(),
   marinePlanAreas: Joi.array().items(Joi.string()).allow(null).optional(),
   activities: Joi.array().items(Joi.string()).allow(null).optional(),

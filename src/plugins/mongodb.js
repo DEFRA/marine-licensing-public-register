@@ -51,5 +51,9 @@ async function createIndexes(db) {
 
   await db
     .collection(MARINE_LICENCES_COLLECTION)
-    .createIndex({ applicationReference: 1 }, { unique: true })
+    .createIndex({ recordReference: 1 }, { unique: true })
+
+  await db
+    .collection(MARINE_LICENCES_COLLECTION)
+    .createIndex({ recordId: 1 }, { unique: true })
 }

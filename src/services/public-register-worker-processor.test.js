@@ -68,6 +68,15 @@ describe('processPublicRegisterMessage', () => {
       buildMessage(marineLicenceMessage)
     )
 
+    expect(server.logger.info).toHaveBeenCalledWith(
+      {
+        event: {
+          action: 'public-register-message-received',
+          reference: marineLicenceMessage.recordId
+        }
+      },
+      'Received public register message for MLA/2026/10002'
+    )
     expect(addMarineLicence).toHaveBeenCalledWith(
       server.db,
       marineLicenceMessage
@@ -126,6 +135,20 @@ describe('processPublicRegisterMessage', () => {
     )
 
     expect(upsertApplicationSubmission).not.toHaveBeenCalled()
+    expect(deletePublicRegisterMessage).not.toHaveBeenCalled()
+  })
+
+  it('rejects a marine licence message missing a record field', async () => {
+    const server = buildServer()
+    const { recordId, ...withoutId } = marineLicenceMessage
+
+    await expect(
+      processPublicRegisterMessage(server, buildMessage(withoutId))
+    ).rejects.toThrow(
+      'Public register message is missing required field recordId'
+    )
+
+    expect(addMarineLicence).not.toHaveBeenCalled()
     expect(deletePublicRegisterMessage).not.toHaveBeenCalled()
   })
 

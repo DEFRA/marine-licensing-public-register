@@ -32,7 +32,7 @@ describe('GET /marine-licences', () => {
   const get = (query = '') =>
     server.inject({ method: 'GET', url: `/marine-licences${query}` })
 
-  const ids = ({ result }) => result.map(({ applicationId }) => applicationId)
+  const ids = ({ result }) => result.map(({ recordId }) => recordId)
 
   test('returns an empty list when nothing is published', async () => {
     const { statusCode, result } = await get()
@@ -44,15 +44,15 @@ describe('GET /marine-licences', () => {
   test('sorts by closing date by default and by recently published when asked', async () => {
     await addMarineLicence(server.db, {
       ...marineLicenceMessage,
-      applicationId: 'older',
-      applicationReference: 'MLA/2026/10001',
+      recordId: 'older',
+      recordReference: 'MLA/2026/10001',
       closingDate: '2026-12-18T00:00:00.000Z',
       publishedDate: '2026-12-01T09:00:00.000Z'
     })
     await addMarineLicence(server.db, {
       ...marineLicenceMessage,
-      applicationId: 'newer',
-      applicationReference: 'MLA/2026/10002',
+      recordId: 'newer',
+      recordReference: 'MLA/2026/10002',
       closingDate: '2026-12-30T00:00:00.000Z',
       publishedDate: '2026-12-10T09:00:00.000Z'
     })

@@ -1,6 +1,6 @@
 export const MARINE_LICENCES_COLLECTION = 'public-register'
 
-export const MARINE_LICENCE_APPLICATION_TYPE = 'marine-licence'
+export const MARINE_LICENCE_RECORD_TYPE = 'marine-licence'
 
 export const SORT_OPTIONS = {
   closingDate: { field: 'closingDate', direction: 1 },
@@ -11,9 +11,9 @@ export const DEFAULT_SORT = 'closingDate'
 
 const listProjection = {
   _id: 0,
-  applicationId: 1,
-  applicationType: 1,
-  applicationReference: 1,
+  recordId: 1,
+  recordType: 1,
+  recordReference: 1,
   projectName: 1,
   marinePlanAreas: 1,
   activities: 1,
@@ -22,32 +22,34 @@ const listProjection = {
 }
 
 export const buildMarineLicenceRecord = ({
-  applicationType,
+  recordType,
   eventType,
-  applicationId,
-  applicationReference,
+  recordId,
+  recordReference,
   projectName,
   marinePlanAreas,
   activities,
   closingDate,
-  publishedDate
+  publishedDate,
+  sourceUpdatedAt
 }) => ({
-  applicationType,
+  recordType,
   eventType,
-  applicationId,
-  applicationReference,
+  recordId,
+  recordReference,
   projectName,
   marinePlanAreas,
   activities,
   closingDate,
-  publishedDate
+  publishedDate,
+  sourceUpdatedAt
 })
 
 export const addMarineLicence = async (db, record) => {
   await db
     .collection(MARINE_LICENCES_COLLECTION)
     .replaceOne(
-      { applicationReference: record.applicationReference },
+      { recordReference: record.recordReference },
       { ...record, updatedAt: new Date() },
       { upsert: true }
     )
@@ -72,7 +74,7 @@ export const findAllMarineLicences = async (db, sort = DEFAULT_SORT) => {
     .collection(MARINE_LICENCES_COLLECTION)
     .aggregate([
       { $addFields: { sortDay: toLondonDay(field, direction) } },
-      { $sort: { sortDay: direction, applicationReference: 1 } },
+      { $sort: { sortDay: direction, recordReference: 1 } },
       { $project: listProjection }
     ])
     .toArray()
