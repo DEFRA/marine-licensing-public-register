@@ -2,6 +2,7 @@ import { MongoClient } from 'mongodb'
 import { LockManager } from 'mongo-locks'
 
 import { APPLICATION_SUBMISSIONS_COLLECTION } from '#/services/application-submissions.js'
+import { MARINE_LICENCES_COLLECTION } from '#/services/marine-licences.js'
 
 export const mongoDb = {
   plugin: {
@@ -47,4 +48,12 @@ async function createIndexes(db) {
   await db
     .collection(APPLICATION_SUBMISSIONS_COLLECTION)
     .createIndex({ applicationId: 1 }, { unique: true })
+
+  await db
+    .collection(MARINE_LICENCES_COLLECTION)
+    .createIndex({ recordReference: 1 }, { unique: true })
+
+  await db
+    .collection(MARINE_LICENCES_COLLECTION)
+    .createIndex({ recordId: 1 }, { unique: true })
 }

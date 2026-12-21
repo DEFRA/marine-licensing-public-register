@@ -50,6 +50,12 @@ describe('#swagger', () => {
         tags: expect.arrayContaining(['application-submissions'])
       })
     )
+    expect(result.paths['/marine-licences'].get).toEqual(
+      expect.objectContaining({
+        summary: 'List published marine licence applications',
+        tags: expect.arrayContaining(['marine-licences'])
+      })
+    )
     expect(result.paths['/example']).toBeUndefined()
     expect(result.paths['/example/{exampleId}']).toBeUndefined()
   })
