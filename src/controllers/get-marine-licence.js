@@ -12,7 +12,7 @@ export const getMarineLicenceController = {
     tags: ['api', 'marine-licences'],
     description: 'Get a published marine licence application',
     notes:
-      'Takes the reference with slashes replaced by hyphens, e.g. MLA-2026-10002. Returns 404 when no record matches, and 403 once the consultation has closed (after the closing day, London time) or when there is no valid closing date.',
+      'Takes the reference with slashes replaced by hyphens, e.g. MLA-2026-10002. Returns 404 when no record matches. isOpenForComments is false once the closing day (London time) has passed or when there is no valid closing date.',
     validate: {
       params: Joi.object({
         applicationReference: Joi.string()
@@ -20,7 +20,13 @@ export const getMarineLicenceController = {
           .required()
       })
     },
-    response: { status: { 200: marineLicenceSchema } }
+    response: {
+      status: {
+        200: marineLicenceSchema
+          .keys({ isOpenForComments: Joi.boolean().required() })
+          .label('MarineLicenceDetail')
+      }
+    }
   },
   handler: async (request, h) => {
     const marineLicence = await findMarineLicence(
@@ -32,10 +38,9 @@ export const getMarineLicenceController = {
       throw Boom.notFound('Marine licence not found')
     }
 
-    if (!isOpenForComments(marineLicence.closingDate)) {
-      throw Boom.forbidden('Consultation has closed')
-    }
-
-    return h.response(marineLicence)
+    return h.response({
+      ...marineLicence,
+      isOpenForComments: isOpenForComments(marineLicence.closingDate)
+    })
   }
 }

@@ -55,33 +55,40 @@ describe('GET /marine-licences/{applicationReference}', () => {
     expect(statusCode).toBe(200)
     expect(result).toEqual({
       ...listFields,
-      recordReference: 'MLA/2026/10002'
+      recordReference: 'MLA/2026/10002',
+      isOpenForComments: true
     })
   })
 
   test.each([
-    ['future', '2026-12-22T00:00:00.000Z', 200],
-    ['today', '2026-12-21T00:00:00.000Z', 200],
-    ['past', '2026-12-20T00:00:00.000Z', 403],
-    ['null', null, 403],
-    ['invalid', 'not a date', 403]
-  ])('a %s closing date returns %s', async (_label, closingDate, expected) => {
-    await addMarineLicence(server.db, {
-      ...marineLicenceMessage,
-      closingDate
-    })
+    ['future', '2026-12-22T00:00:00.000Z', true],
+    ['today', '2026-12-21T00:00:00.000Z', true],
+    ['past', '2026-12-20T00:00:00.000Z', false],
+    ['null', null, false],
+    ['invalid', 'not a date', false]
+  ])(
+    'a %s closing date returns 200 with isOpenForComments %s',
+    async (_label, closingDate, expected) => {
+      await addMarineLicence(server.db, {
+        ...marineLicenceMessage,
+        closingDate
+      })
 
-    expect((await get('MLA-2026-10002')).statusCode).toBe(expected)
-  })
+      const { statusCode, result } = await get('MLA-2026-10002')
 
-  test('returns 403 when the record has no closing date', async () => {
+      expect(statusCode).toBe(200)
+      expect(result.isOpenForComments).toBe(expected)
+    }
+  )
+
+  test('a missing closing date returns 200 with isOpenForComments false', async () => {
     const { closingDate, ...withoutClosingDate } = marineLicenceMessage
     await addMarineLicence(server.db, withoutClosingDate)
 
     const { statusCode, result } = await get('MLA-2026-10002')
 
-    expect(statusCode).toBe(403)
-    expect(result.message).toBe('Consultation has closed')
+    expect(statusCode).toBe(200)
+    expect(result.isOpenForComments).toBe(false)
   })
 
   test('returns 404 when no licence has the reference', async () => {
